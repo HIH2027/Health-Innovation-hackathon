@@ -2,481 +2,784 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HIH7 Team Post Generator</title>
-<meta name="description" content="Create your HIH7 LinkedIn post: add your name, role and photo, then download.">
-<meta property="og:title" content="HIH7 Team Post">
-<meta property="og:description" content="Create your 7th Health Innovation Hackathon LinkedIn post: add your name, role and photo, then download.">
-<meta property="og:image" content="https://hihcard.vercel.app/preview.jpg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HIH7 Card</title>
+<meta name="description" content="Make your 7th Health Innovation Hackathon card: add your name and photo, then download.">
+<meta property="og:title" content="I'm attending HIH7: make your card">
+<meta property="og:description" content="Add your name and photo, then download your 7th Health Innovation Hackathon card.">
+<meta property="og:image" content="https://hihcard.vercel.app/preview-v2.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="628">
 <meta property="og:url" content="https://hihcard.vercel.app/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f5f3fc">
 <link rel="icon" href="assets/hih-mark.png">
+<link rel="preload" as="image" href="assets/card-bg.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Mada:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #0b0442;
-  --panel: #150a63;
-  --line: rgba(196, 176, 255, .22);
-  --text: #f4f0ff;
-  --muted: #b9abef;
-  --accent: #9a72ff;
+  --page: #f5f3fc;
+  --surface: #fff;
+  --ink: #100259;
+  --muted: #5d5688;
+  --line: #d9d3ee;
+  --field-line: #8f87b5;
+  --accent: #9038ff;   /* HIH7 palette: #100259 #2c00de #9038ff #f4e3fc */
+  --link: #2c00de;
+  --soft: #f4e3fc;
+  --error: #b3123f;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
-body { background: var(--bg); color: var(--text); font-family: "Mada", "Segoe UI", sans-serif; min-height: 100vh; }
+body { background: var(--page); color: var(--ink); font: 400 16px/1.5 Poppins, "Segoe UI", sans-serif; min-height: 100vh; }
 
-header { padding: 28px 32px 0; display: flex; align-items: center; gap: 14px; }
-header img { width: 34px; height: auto; }
-header h1 { font-size: 20px; font-weight: 700; }
-header p { font-size: 15px; color: var(--muted); }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px 40px; max-width: 1320px; margin: 0 auto; padding: 40px 32px; align-items: start; }
+header { grid-column: 1 / -1; margin-bottom: 8px; }
+h1 { font-size: 28px; line-height: 1.25; font-weight: 700; letter-spacing: -.01em; }
+header p { color: var(--muted); }
 
-main { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 32px; padding: 24px 32px 40px; align-items: start; max-width: 1500px; margin: 0 auto; }
-.preview canvas { width: 100%; height: auto; display: block; border-radius: 10px; box-shadow: 0 0 0 1px var(--line); background: #0d0550; }
-.preview small { display: block; margin-top: 10px; color: var(--muted); font-size: 14px; }
+.card { position: relative; border-radius: 12px; overflow: hidden; background: #0d0c24; aspect-ratio: 3840 / 2008; box-shadow: 0 16px 40px -16px rgba(16, 2, 89, .45); }
+.card canvas { width: 100%; height: 100%; display: block; }
+/* sits exactly on the photo frame of the card */
+.spot { position: absolute; border: 0; padding: 0; border-radius: 50%; background: transparent; cursor: pointer; }
+.spot.has { cursor: grab; touch-action: none; }
+.spot.has:active { cursor: grabbing; }
 
-form { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 18px; }
-label { display: grid; gap: 7px; font-size: 14px; font-weight: 600; color: var(--muted); }
-input[type=text], select { width: 100%; font: inherit; font-size: 16px; font-weight: 600; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
-input[type=text]:focus, select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 3px; }
-.seg input { position: absolute; opacity: 0; pointer-events: none; }
-.seg span { display: block; text-align: center; padding: 8px; border-radius: 6px; font-size: 15px; font-weight: 700; color: var(--muted); cursor: pointer; }
-.seg input:checked + span { background: var(--accent); color: #fff; }
-.seg input:focus-visible + span { outline: 2px solid #fff; }
+form { position: relative; display: grid; gap: 20px; background: var(--surface); border-radius: 12px; padding: 24px; box-shadow: 0 0 0 1px var(--line); }
+fieldset { border: 0; min-width: 0; }
+legend, .field > span { display: block; font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+.field i { font-style: normal; font-weight: 400; color: var(--muted); }
 
-.row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; }
-.file { border: 1.5px dashed var(--line); border-radius: 10px; padding: 16px; text-align: center; cursor: pointer; color: var(--muted); font-size: 15px; }
-.file:hover, .file.drag { border-color: var(--accent); color: var(--text); }
-.file input { display: none; }
-.file b { color: var(--text); }
-.status { font-size: 14px; color: var(--muted); min-height: 1.2em; }
-.status.err { color: #ffb4c4; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips input { position: absolute; opacity: 0; pointer-events: none; }
+.chips span { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line); font-size: 15px; font-weight: 500; cursor: pointer; }
+.chips span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--dot, transparent); box-shadow: inset 0 0 0 1.5px var(--dot, var(--field-line)); }
+.chips span:hover { border-color: var(--field-line); }
+.chips input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.adjust { display: grid; gap: 10px; }
-.adjust[hidden] { display: none; }
-.range { display: grid; grid-template-columns: 82px 1fr; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
-input[type=range] { width: 100%; accent-color: var(--accent); }
-.check { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--muted); font-weight: 600; }
-.check input { accent-color: var(--accent); width: 16px; height: 16px; }
+.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.frames input { position: absolute; opacity: 0; pointer-events: none; }
+.frames span { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; cursor: pointer; }
+.frames svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.frames svg .p { fill: currentColor; stroke: none; opacity: .28; }
+.frames span:hover { border-color: var(--field-line); }
+.frames input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
+.frames input:focus-visible + span { outline: 3px solid #b89bff; outline-offset: 2px; }
+.hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
 
-button { font: inherit; font-size: 17px; font-weight: 700; border: 0; border-radius: 8px; padding: 13px; cursor: pointer; }
-.primary { background: #fff; color: #1d0a8a; }
-.primary:hover { background: #e9e2ff; }
-.primary:disabled { opacity: .5; cursor: wait; }
-.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); font-size: 14px; padding: 9px; }
+input[type=text] { width: 100%; height: 48px; font: 500 16px Poppins, "IBM Plex Sans Arabic", sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--field-line); border-radius: 8px; padding: 0 14px; }
+input::placeholder { color: #756e9c; font-weight: 400; }
+:focus-visible, .chips input:focus-visible + span { outline: 3px solid #b89bff; outline-offset: 2px; }
+
+button { font: 600 16px Poppins, sans-serif; cursor: pointer; border-radius: 8px; }
+.add { width: 100%; height: 48px; background: var(--soft); color: var(--link); border: 0; }
+.add:hover, .add.drag { background: #ebd2f9; }
+.photo { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
+.crop { width: 112px; height: auto; cursor: grab; touch-action: none; display: block; }
+.crop:active { cursor: grabbing; }
+.photo p { font-size: 14px; color: var(--muted); }
+.photo input { width: 100%; height: 32px; accent-color: var(--accent); }
+.links { display: flex; gap: 20px; }
+.links button { background: none; border: 0; padding: 6px 0; font-size: 14px; color: var(--link); }
+.links button:hover { text-decoration: underline; }
+
+.cut { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 15px; font-weight: 500; cursor: pointer; }
+.cut span { white-space: nowrap; }
+.cut input { flex: none; width: 20px; height: 20px; accent-color: var(--accent); }
+.cut em { font-style: normal; font-weight: 400; font-size: 14px; color: var(--muted); }
+
+.go { height: 52px; border: 0; background: var(--accent); color: #fff; font-size: 17px; }
+.go:hover { background: var(--link); }
+.go:disabled { opacity: .6; cursor: wait; }
+.note { font-size: 13px; color: var(--muted); text-align: center; margin-top: -8px; }
+.err { font-size: 14px; color: var(--error); margin-top: 8px; }
+
+dialog { margin: auto; border: 0; border-radius: 12px; padding: 16px; width: min(94vw, 720px); color: var(--ink); }
+dialog::backdrop { background: rgba(16, 2, 89, .6); }
+dialog img { width: 100%; display: block; border-radius: 8px; }
+dialog p { margin: 12px 0; text-align: center; font-weight: 500; }
+dialog button { width: 100%; height: 48px; border: 0; background: var(--soft); color: var(--link); }
 
 @media (max-width: 900px) {
-  main { grid-template-columns: 1fr; padding: 16px; }
-  header { padding: 20px 16px 0; }
+  main { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 20px 16px 32px; }
+  header { margin: 0; }
+  h1 { font-size: 24px; }
+  header p { font-size: 15px; }
+  .chips { gap: 6px; }
+  .chips span { padding: 0 11px; gap: 6px; font-size: 14px; }
+  form { padding: 20px 16px; }
 }
 </style>
 </head>
 <body>
-
-<header>
-  <img src="assets/hih-mark.png" alt="">
-  <div>
-    <h1>HIH7 Team Post</h1>
-    <p>Add your details and photo, then download your LinkedIn post.</p>
-  </div>
-</header>
-
 <main>
-  <section class="preview">
-    <canvas id="c" width="3200" height="1924" aria-label="Post preview"></canvas>
-    <small>3200 × 1924 PNG, ready for LinkedIn.</small>
-  </section>
+  <header>
+    <h1>Make your HIH7 card</h1>
+    <p>Add your name and photo, then download.</p>
+  </header>
 
-  <form id="f" autocomplete="off">
-    <div class="row">
-      <label>Title
-        <select id="title">
-          <option value="">None</option>
-          <option>Prof.</option>
-          <option>Dr.</option>
-          <option>Eng.</option>
-        </select>
-      </label>
-      <label>Full name
-        <input type="text" id="name" value="Full Name" maxlength="40">
-      </label>
-    </div>
+  <div class="card">
+    <canvas id="card" width="1920" height="1004" role="img" aria-label="Preview of your card"></canvas>
+    <button type="button" class="spot" id="spot" aria-label="Add your photo"></button>
+  </div>
 
-    <div>
-      <label style="margin-bottom:7px">I am</label>
-      <div class="seg" role="radiogroup">
-        <label><input type="radio" name="kind" value="organizer" checked><span>Organizer</span></label>
-        <label><input type="radio" name="kind" value="member"><span>Member</span></label>
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>I’m attending as</legend>
+      <div class="chips" id="chips">
+        <label><input type="radio" name="as" value="Mentor" required><span style="--dot:#cb9336">Mentor</span></label>
+        <label><input type="radio" name="as" value="Judge"><span style="--dot:#3d8c82">Judge</span></label>
+        <label><input type="radio" name="as" value="Organizer"><span style="--dot:#9764ea">Organizer</span></label>
+        <label><input type="radio" name="as" value="none"><span>No ribbon</span></label>
       </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Photo frame</legend>
+      <div class="frames" id="frames">
+        <label><input type="radio" name="frame" value="circle" checked><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke-width="3"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 26.5c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Circle</span></label>
+        <label><input type="radio" name="frame" value="fine"><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 26.5c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Fine ring</span></label>
+        <label><input type="radio" name="frame" value="double"><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M12 1.2A15 15 0 0 1 30.8 14M20 30.8A15 15 0 0 1 1.2 18"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 25.8c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Double ring</span></label>
+        <label><input type="radio" name="frame" value="pop"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 6.5a12.5 12.5 0 1 0 11 0"/><path class="p" d="M16 2.5a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2ZM6.5 25.5c.5-6 4.5-9.5 9.5-9.5s9 3.5 9.5 9.5Z"/></svg>Out of ring</span></label>
+        <label><input type="radio" name="frame" value="arch"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V16C5 9 10 5 16 2c6 3 11 7 11 14v14"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 30c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Arch</span></label>
+        <label><input type="radio" name="frame" value="none"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path class="p" d="M16 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM4 30c.7-7 5.5-11.5 12-11.5S27.3 23 28 30Z"/></svg>No frame</span></label>
+      </div>
+      <p class="hint" id="frameHint" role="status" hidden></p>
+    </fieldset>
+
+    <label class="field"><span>Name</span>
+      <input type="text" id="name" maxlength="44" placeholder="Dr. Ahmed" required>
+    </label>
+
+    <label class="field"><span>Title <i>(optional)</i></span>
+      <input type="text" id="title" maxlength="60" placeholder="Team Leader">
+    </label>
+
+    <div class="field"><span>Photo</span>
+      <input type="file" id="file" accept="image/*" hidden>
+      <button type="button" class="add" id="add">Add your photo</button>
+      <div class="photo" id="photo" hidden>
+        <canvas class="crop" id="crop" width="336" height="336" aria-label="Drag to move your photo"></canvas>
+        <div>
+          <p>Drag and zoom to fit</p>
+          <input type="range" id="zoom" min="1" max="3" step="0.01" value="1" aria-label="Zoom">
+          <div class="links">
+            <button type="button" id="change">Change</button>
+            <button type="button" id="remove">Delete</button>
+          </div>
+        </div>
+        <label class="cut" id="cutRow"><input type="checkbox" id="cut"> <span>Remove background</span> <em id="cutStatus" role="status"></em></label>
+      </div>
+      <p class="err" id="err" role="alert" hidden></p>
     </div>
 
-    <label id="roleWrap">Role
-      <select id="role">
-        <optgroup label="Leadership">
-          <option data-group="lead">Chairman</option>
-          <option data-group="lead">Co-Chair</option>
-          <option data-group="lead">Program General Manager</option>
-          <option data-group="lead">Program Leader</option>
-          <option data-group="lead">Deputy Program Leader</option>
-          <option data-group="lead">Project Manager</option>
-        </optgroup>
-        <optgroup label="Deanship of Student Affairs">
-          <option data-group="dsa" value="Deanship of Student Affairs">Deanship of Student Affairs staff</option>
-        </optgroup>
-        <optgroup label="Teams and committees">
-          <option data-group="team">Team Leader</option>
-          <option data-group="team">Team Deputy Leader</option>
-          <option data-group="team">Committee Leader</option>
-          <option data-group="team">Committee Deputy Leader</option>
-          <option data-group="team" selected>Committee Member</option>
-        </optgroup>
-        <optgroup label="Other">
-          <option data-group="custom" value="custom">Other (type your role)</option>
-        </optgroup>
-      </select>
-    </label>
-
-    <label id="customWrap" hidden>Your role
-      <input type="text" id="custom" placeholder="e.g. Head of Judging" maxlength="40">
-    </label>
-
-    <label id="teamWrap">Committee
-      <select id="team">
-        <option value="">None</option>
-        <option>Scientific</option>
-        <option>Marketing</option>
-        <option>Media</option>
-        <option>Public Relations</option>
-        <option>Technical</option>
-        <option>Design</option>
-        <option>Content</option>
-        <option>Decor</option>
-        <option>Operations</option>
-        <option>Logistics</option>
-        <option>Protocol &amp; VIP</option>
-        <option>Solution Makers Track</option>
-        <option value="custom">Other (type your committee)</option>
-      </select>
-    </label>
-
-    <label id="teamCustomWrap" hidden>Your committee
-      <input type="text" id="teamCustom" placeholder="e.g. Sponsorship" maxlength="30">
-    </label>
-
-    <label>Your line
-      <select id="line">
-        <option value="auto">Automatic (matches your role)</option>
-        <option>I’m proud to be part of the journey</option>
-        <option>I’m proud to lead the journey</option>
-        <option>I’m proud to support the journey</option>
-        <option value="custom">Other (type your own)</option>
-      </select>
-    </label>
-
-    <label id="lineCustomWrap" hidden>Your own line
-      <input type="text" id="lineCustom" maxlength="48" placeholder="I’m proud to mentor the teams">
-    </label>
-
-    <label class="file" id="drop">
-      <input type="file" id="photo" accept="image/*">
-      <span><b>Upload your photo</b><br>A clear headshot works best.</span>
-    </label>
-    <div class="status" id="status" aria-live="polite"></div>
-
-    <div class="adjust" id="adjust" hidden>
-      <label class="check"><input type="checkbox" id="cutout" checked> Remove background</label>
-      <div class="range">Size <input type="range" id="zoom" min="0.6" max="2.2" step="0.01" value="1"></div>
-      <div class="range">Left / right <input type="range" id="dx" min="-200" max="200" step="1" value="0"></div>
-      <div class="range">Up / down <input type="range" id="dy" min="-200" max="200" step="1" value="0"></div>
-      <button type="button" class="ghost" id="clear">Remove photo</button>
-    </div>
-
-    <button type="submit" class="primary" id="dl">Download PNG</button>
+    <button type="submit" class="go" id="go">Download card</button>
+    <p class="note">Your photo stays on your device.</p>
   </form>
 </main>
 
+<dialog id="hold">
+  <img id="holdImg" alt="Your HIH7 card">
+  <p>Press and hold the card to save it.</p>
+  <button type="button" id="holdClose">Close</button>
+</dialog>
+
 <script type="module">
-/* ============================================================
-   Draws the post exactly like linkedin.html, in a 1600 × 962
-   layout space rendered at 2x.
-============================================================ */
-const W = 1600, H = 962, S = 2;
-const canvas = document.getElementById("c");
-const ctx = canvas.getContext("2d");
+/* The card is the approved design (assets/card-bg.jpg, 3840 × 2008) with the photo,
+   category ribbon, name and title drawn on top. All numbers below are in its pixels.
+   "Circle" is the frame of that design; the other frames are drawn over PLAIN, the same
+   piece of the card without the circle. */
+const W = 3840, H = 2008;
+const CIRCLE = { x: 2821.5, y: 811, r: 442 };
+const PLAIN = { x: 2172, y: 160, w: 1300, h: 1175 };   /* assets/card-plain.jpg; ends where the name plate starts */
+/* half, top, h: the box the photo fills. head: space above the head once the background is gone.
+   cutOnly: needs a photo without its background, and shows the fine ring until there is one */
+const ROUND = { half: 442, top: 369, h: 884, head: 62 };
+const FRAMES = {
+  circle: { ...ROUND },
+  fine: { ...ROUND },
+  double: { ...ROUND },
+  pop: { ...ROUND, head: -62, cutOnly: true },
+  arch: { half: 420, top: 320, h: 1015, head: 88 },
+  none: { half: 515, top: 320, h: 1015, head: 40, cutOnly: true },
+};
+const ARCH = { side: 420, off: 150, spring: 880, foot: 1336 };
+const BEHIND = { x: 2379, y: 368 };   /* where assets/photo-bg.jpg sits: the part of the card the circle hides */
+const PLATE = { x: 2821.5, y: 1491, w: 900 };   /* 1050 × 312: 75 px clear on each side */
+const RIBBONS = {
+  Mentor: ["#d49f3e", "#c4892d"],
+  Judge: ["#45968c", "#358079"],
+  Organizer: ["#a071f2", "#905be1"],
+};
+const TEXT = 'Poppins, "IBM Plex Sans Arabic", sans-serif';
+
 const $ = id => document.getElementById(id);
+const card = $("card").getContext("2d");
+const crop = $("crop").getContext("2d");
+/* cut: same photo without its background, box: where the person is in it, clear: came without a background.
+   x, y: offset of the photo's centre from the frame's. moved: placed by hand, so leave it there */
+const photo = { img: null, cut: null, box: null, clear: false, zoom: 1, x: 0, y: 0, moved: false };
+let bg, behind, plain;
 
-const load = src => new Promise((ok, fail) => { const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src; });
-const A = {};
-const state = { photo: null, original: null, cut: null };
+const loadImage = src => new Promise((ok, fail) => {
+  const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src;
+});
 
-/* ---------- text helpers ---------- */
-const font = (w, px) => `${w} ${px}px Mada`;
-function sizeFor(text, weight, width) {
-  ctx.font = font(weight, 100);
-  return 100 * width / ctx.measureText(text).width;
+/* ---------- photo ---------- */
+const cutReady = () => !!photo.cut && (photo.clear || $("cut").checked);
+const wanted = () => document.querySelector("input[name=frame]:checked").value;
+const frameName = () => FRAMES[wanted()].cutOnly && !cutReady() ? "fine" : wanted();
+const frame = () => FRAMES[frameName()];
+
+const cover = f => Math.max(2 * f.half / photo.img.width, f.h / photo.img.height);
+const photoScale = () => cover(frame()) * photo.zoom;
+/* the photo always covers the frame, so it can't be dragged out of place */
+function clampPhoto() {
+  const f = frame(), k = photoScale();
+  const mx = photo.img.width * k / 2 - f.half, my = photo.img.height * k / 2 - f.h / 2;
+  photo.x = Math.max(-mx, Math.min(mx, photo.x));
+  photo.y = Math.max(-my, Math.min(my, photo.y));
 }
-/* place text the way CSS does with line-height: 1 and the given top */
-function drawText(text, x, top, weight, px, fill, align = "left") {
-  ctx.font = font(weight, px);
-  const m = ctx.measureText(text);
-  const base = top + (px + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
-  ctx.textAlign = align;
-  ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = fill;
-  ctx.fillText(text, x, base);
-  ctx.textAlign = "left";
-  return m.width;
-}
-
-/* ---------- photo layer ---------- */
-const FRAME = { x: 1066, y: 262, w: 432, h: 470 };
-
-function silhouette(g) {
-  const grad = g.createLinearGradient(0, 0, 0, FRAME.h);
-  grad.addColorStop(0, "#fff"); grad.addColorStop(.62, "#f1ebff"); grad.addColorStop(1, "rgba(201,179,255,.55)");
-  g.globalAlpha = .94; g.fillStyle = grad;
-  g.beginPath(); g.arc(216, 130, 123, 0, Math.PI * 2); g.fill();
-  g.fill(new Path2D("M4 470V350c0-60 40-96 110-96 30 34 64 50 102 50s72-16 102-50c70 0 110 36 110 96v120Z"));
-  g.globalAlpha = 1;
-}
-
-function photoLayer() {
-  const off = document.createElement("canvas");
-  off.width = FRAME.w * S; off.height = FRAME.h * S;
-  const g = off.getContext("2d");
-  g.scale(S, S);
-  const img = $("cutout").checked && state.cut ? state.cut : state.photo;
-  if (!img) {
-    silhouette(g);
-  } else {
-    const zoom = +$("zoom").value, dx = +$("dx").value, dy = +$("dy").value;
-    const isCut = img === state.cut || state.photoHasAlpha;
-    if (isCut) {
-      /* cut-out: sit on the bottom edge like the original silhouette */
-      const k = Math.min(FRAME.w / img.width, FRAME.h / img.height) * zoom;
-      const w = img.width * k, h = img.height * k;
-      g.drawImage(img, (FRAME.w - w) / 2 + dx, FRAME.h - h + dy, w, h);
-    } else {
-      /* plain photo: round frame in the same spot */
-      g.save();
-      g.beginPath(); g.arc(216, 210, 200, 0, Math.PI * 2); g.clip();
-      const k = Math.max(400 / img.width, 400 / img.height) * zoom;
-      const w = img.width * k, h = img.height * k;
-      g.drawImage(img, 216 - w / 2 + dx, 210 - h / 2 + dy, w, h);
-      g.restore();
-      g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.9)";
-      g.beginPath(); g.arc(216, 210, 200, 0, Math.PI * 2); g.stroke();
+/* first position: with the background gone we know where the person is, so centre the head and fill the frame */
+function placePhoto() {
+  if (!photo.img) return;
+  const f = frame(), { width: w, height: h } = photo.img;
+  if (!photo.moved) {
+    Object.assign(photo, { zoom: 1, x: 0, y: 0 });
+    if (cutReady() && photo.box) {
+      const q = w / photo.cut.width, { rows } = photo.box, hx = photo.box.x * q, top = photo.box.top * q;
+      const head = photo.box.top > 2 ? f.head : 0, least = cover(f);
+      let s = Math.max(least, Math.min(1.6 * least, f.half / Math.min(hx, w - hx)), (f.h - head) / (h - top));
+      const wide = () => {
+        let a = Infinity, b = 0;
+        const end = Math.min(rows.length, Math.round((top + (f.h - head) / s) / q));
+        for (let y = photo.box.top; y < end; y++) if (rows[y]) { a = Math.min(a, rows[y][0]); b = Math.max(b, rows[y][1]); }
+        return (b - a) * q * s;
+      };
+      while (s < 3 * least && wide() < 1.6 * f.half) s *= 1.04;
+      photo.zoom = Math.min(3, s / least);
+      s = least * photo.zoom;
+      photo.x = (w / 2 - hx) * s;
+      photo.y = head - top * s + h * s / 2 - f.h / 2;
+    } else if (h > w) {
+      photo.y = (h * photoScale() - f.h) / 2 * .7;   /* faces sit near the top of a portrait photo */
     }
+    $("zoom").value = photo.zoom;
   }
-  /* fade the bottom into the glow, as in the template */
-  g.globalCompositeOperation = "destination-in";
-  const fade = g.createLinearGradient(0, 0, 0, FRAME.h);
-  fade.addColorStop(.72, "#000"); fade.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = fade; g.fillRect(0, 0, FRAME.w, FRAME.h);
-  return off;
+  clampPhoto();
 }
 
-/* ---------- full render ---------- */
-function draw() {
-  const name = [$("title").value, $("name").value.trim() || "Full Name"].filter(Boolean).join(" ");
-  const member = document.querySelector("input[name=kind]:checked").value === "member";
-  const group = $("role").selectedOptions[0].dataset.group;
-  const team = $("team").value === "custom" ? $("teamCustom").value.trim() : $("team").value;
-  let role;
-  if (member) role = team ? `${team} Team Member` : "Member";  /* tracks read "<Track> Team Member" too */
-  else if (group === "custom") role = $("custom").value.trim() || "Your Role";
-  else if (group !== "team" || !team) role = $("role").value;
-  else if (/Track$/.test(team)) role = $("role").value.replace(/Committee|Team/, `${team} Team`);
-  else if (/Committee/.test($("role").value)) role = $("role").value.replace("Committee", `${team} Committee`);
-  else role = `${$("role").value}, ${team}`;
-  const lead = !member && group === "lead";
-
-  ctx.setTransform(S, 0, 0, S, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-
-  /* background, cover */
-  const k = Math.max(W / A.bg.width, H / A.bg.height);
-  ctx.drawImage(A.bg, (W - A.bg.width * k) / 2, (H - A.bg.height * k) / 2, A.bg.width * k, A.bg.height * k);
-
-  /* lattice lines, top right */
-  const lg = ctx.createLinearGradient(1600, 0, 900, 760);
-  lg.addColorStop(0, "rgba(255,255,255,.5)"); lg.addColorStop(.55, "rgba(255,255,255,0)");
-  ctx.strokeStyle = lg; ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let i = -6; i < 14; i++) {
-    const x = 820 + i * 46;
-    ctx.moveTo(x, 0); ctx.lineTo(x + 520, 600);
-    ctx.moveTo(x + 520, 0); ctx.lineTo(x, 600);
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
+/* the frame's outline, d pixels further out */
+function outline(g, name, d = 0) {
+  g.beginPath();
+  if (name === "arch") {
+    const { side, off, spring, foot } = ARCH, R = side + off + d, tip = Math.acos(off / R);
+    g.moveTo(CIRCLE.x - side - d, foot); g.lineTo(CIRCLE.x - side - d, spring);
+    g.arc(CIRCLE.x + off, spring, R, Math.PI, Math.PI + tip);
+    g.arc(CIRCLE.x - off, spring, R, -tip, 0);
+    g.lineTo(CIRCLE.x + side + d, foot);
+  } else if (name === "none") g.rect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+  else g.arc(CIRCLE.x, CIRCLE.y, CIRCLE.r + d, 0, Math.PI * 2);
+}
+function drawPerson(g) {
+  const f = frame(), k = photoScale(), w = photo.img.width * k, h = photo.img.height * k;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(cutReady() ? photo.cut : photo.img, CIRCLE.x + photo.x - w / 2, f.top + f.h / 2 + photo.y - h / 2, w, h);
+}
+/* the person on a layer of their own, faded out along a gradient */
+const layer = document.createElement("canvas");
+function drawFaded(g, fade, after) {
+  const k = g.getTransform().a, l = layer.getContext("2d");
+  layer.width = Math.round(PLAIN.w * k); layer.height = Math.round(PLAIN.h * k);
+  l.setTransform(k, 0, 0, k, -PLAIN.x * k, -PLAIN.y * k);
+  drawPerson(l); after?.(l);
+  l.globalCompositeOperation = "destination-in";
+  l.fillStyle = fade(l); l.fillRect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+  g.drawImage(layer, PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+}
+/* soft violet light behind the person: dark clothes and hair keep an outline */
+function drawLight(g, name) {
+  const [y, rx, ry, a] = name === "arch" ? [891, 500, 620, .66] : name === "none" ? [871, 620, 640, .72] : [851, 470, 470, .62];
+  g.save();
+  g.globalCompositeOperation = "screen";
+  g.translate(CIRCLE.x, y); g.scale(rx, ry);
+  const fill = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  for (let i = 0; i <= 12; i++) fill.addColorStop(i / 12, `rgba(105,74,196,${(ease(1 - i / 12) * a).toFixed(4)})`);
+  g.fillStyle = fill; g.fillRect(-1, -1, 2, 2);
+  g.restore();
+}
+/* the person settles into the card's shade towards the bottom */
+function drawFoot(g, name) {
+  const [from, to, a] = name === "arch" ? [1080, 1336, .55] : name === "none" ? [1060, 1336, .75] : [901, 1253, .55];
+  const fill = g.createLinearGradient(0, from, 0, to);
+  for (let i = 0; i <= 8; i++) fill.addColorStop(i / 8, `rgba(11,9,33,${((i / 8) ** 1.5 * a).toFixed(4)})`);
+  g.fillStyle = fill; g.fillRect(PLAIN.x, from, PLAIN.w, to - from + 2);
+}
+function drawSilhouette(g, name) {
+  const low = name === "arch" ? 40 : 0;
+  g.fillStyle = "#15152f"; g.fillRect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+  g.fillStyle = "#fff";
+  g.beginPath(); g.arc(CIRCLE.x, 690 + low, 172, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.ellipse(CIRCLE.x, 1254 + low, 322, 340, 0, 0, Math.PI * 2); g.fill();
+  if (name === "arch") g.fillRect(CIRCLE.x - 322, 1254 + low, 644, 200);
+}
+function drawRing(g, name) {
+  const down = (a, b) => { const c = g.createLinearGradient(0, a, 0, b); c.addColorStop(0, "#a9c6ff"); c.addColorStop(1, "#a184f2"); return c; };
+  const line = (d, w, style, alpha = 1) => { outline(g, name, d); g.lineWidth = w; g.strokeStyle = style; g.globalAlpha = alpha; g.stroke(); g.globalAlpha = 1; };
+  const [at, reach, a] = { fine: [5, 26, .42], pop: [5, 26, .42], double: [4, 22, .34], arch: [4, 24, .36] }[name];
+  g.save();
+  g.globalCompositeOperation = "screen";
+  for (let i = 1, n = 28, far = reach * 4.5; i <= n; i++) {
+    line(at, 2 * far * i / n, "#8f79ee", a * (Math.exp(-far * (i - 1) / n / reach) - Math.exp(-far * i / n / reach)));
   }
-  ctx.stroke();
-
-  /* lockup */
-  ctx.drawImage(A.mark, 173, 73, 116, 116 * A.mark.height / A.mark.width);
-  ctx.drawImage(A.word, 110, 226, 219, 219 * A.word.height / A.word.width);
-
-  /* headline with the lavender gradient; sized from the original line */
-  const h1 = "Beyond Visions and Ideas";
-  const h1px = sizeFor("Beyond Visions and Ideas:", 700, 777);
-  ctx.font = font(700, h1px);
-  const h1w = ctx.measureText(h1).width;
-  const hg = ctx.createLinearGradient(90, 0, 90 + h1w, 0);
-  hg.addColorStop(0, "#c7b0ff"); hg.addColorStop(.55, "#a07aff"); hg.addColorStop(1, "#8c5cff");
-  drawText(h1, 90, 368, 700, h1px, hg);
-
-  drawText("Shaping the Future of Healthcare", 90, 496, 700, sizeFor("Shaping the Future of Healthcare", 700, 483), "#fff");
-  const pPx = sizeFor("I’m proud to be part of the journey", 600, 530);
-  const auto = lead ? "I’m proud to lead the journey"
-    : "I’m proud to be part of the journey";
-  const pick = $("line").value;
-  const journey = pick === "auto" ? auto : pick === "custom" ? ($("lineCustom").value.trim() || auto) : pick;
-  ctx.font = font(600, pPx);
-  drawText(journey, 90, 562, 600, Math.min(pPx, pPx * 820 / ctx.measureText(journey).width), "#a985ff");
-  drawText("at the 7th Health Innovation Hackathon", 90, 611, 600, sizeFor("at the 7th Health Innovation Hackathon", 600, 612), "#a985ff");
-  const wPx = sizeFor("Where innovation becomes the starting point", 700, 666);
-  drawText("Where innovation becomes the starting point", 90, 680, 700, wPx, "#fff");
-  drawText("for what comes next.", 90, 727, 700, wPx, "#fff");
-
-  /* glow, photo */
-  ctx.globalAlpha = .95;
-  ctx.drawImage(A.glow, 1000, 560, 580, 580 * A.glow.height / A.glow.width);
-  ctx.globalAlpha = 1;
-  ctx.drawImage(photoLayer(), FRAME.x, FRAME.y, FRAME.w, FRAME.h);
-
-  /* name plate */
-  ctx.fillStyle = "rgba(36, 18, 120, .62)"; ctx.fillRect(1063, 722, 431, 83);
-  ctx.fillStyle = "#9a72ff"; ctx.fillRect(1063, 722, 8, 83);
-  ctx.font = font(700, 30);
-  const namePx = Math.min(30, 30 * 380 / ctx.measureText(name).width);
-  drawText(name, 1099, 732, 700, namePx, "#fff");
-  ctx.font = font(600, 25);
-  const rw = ctx.measureText(role).width;
-  if (rw <= 295) drawText(role, 1394, 769, 600, 25, "#c4b0ff", "right");
-  else drawText(role, 1474, 769, 600, Math.min(25, 25 * 375 / rw), "#c4b0ff", "right");
-
-  /* hosts + rule */
-  ctx.drawImage(A.hosts, 1460, 880, 118, 118 * A.hosts.height / A.hosts.width);
-  ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(0, 943, 1434, 1);
+  g.restore();
+  const y = name === "arch" ? [330, 1330] : [369, 1253];
+  if (name === "arch") { line(3, 6, down(...y)); line(22, 2.5, down(...y), .45); }
+  else if (name === "double") {
+    line(3, 5, down(...y));
+    /* two arcs outside the ring that fade away at their ends */
+    for (const [deg, half, soft] of [[60, 78, 45], [-140, 50, 35]]) {
+      const t = -deg * Math.PI / 180, R = CIRCLE.r + 30, c = Math.cos(t), s = Math.sin(t);
+      const at = d => Math.cos(d * Math.PI / 180), end = at(half);
+      const fill = g.createLinearGradient(CIRCLE.x + c * R * end, CIRCLE.y + s * R * end, CIRCLE.x + c * R, CIRCLE.y + s * R);
+      for (let i = 0; i <= 6; i++) fill.addColorStop((at(half - soft * i / 6) - end) / (1 - end), `rgba(166,170,250,${(.95 * i / 6).toFixed(3)})`);
+      fill.addColorStop(1, "rgba(166,170,250,.95)");
+      g.beginPath(); g.arc(CIRCLE.x, CIRCLE.y, R, t - half * Math.PI / 180, t + half * Math.PI / 180);
+      g.lineWidth = 4; g.strokeStyle = fill; g.stroke();
+    }
+  } else line(4, 7, down(...y));
+}
+/* everything between the card and its ribbon */
+function drawPhoto(g) {
+  const name = frameName(), cut = cutReady();
+  if (name === "circle" && !photo.img) return;   /* the approved design already shows an empty circle */
+  g.save();
+  g.beginPath(); g.rect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h); g.clip();
+  if (name !== "circle") g.drawImage(plain, PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+  g.save();
+  outline(g, name); g.clip();
+  if (name === "circle") g.drawImage(behind, BEHIND.x, BEHIND.y);
+  else drawLight(g, name);
+  if (!photo.img) drawSilhouette(g, name);
+  else if (name === "none") {
+    drawFaded(g, l => {
+      const c = l.createLinearGradient(CIRCLE.x - 515, 0, CIRCLE.x + 515, 0);
+      for (let i = 0; i <= 6; i++) { const v = `rgba(0,0,0,${ease(i / 6).toFixed(3)})`, d = i / 6 * 150 / 1030; c.addColorStop(d, v); c.addColorStop(1 - d, v); }
+      return c;
+    }, l => { l.globalCompositeOperation = "source-atop"; drawFoot(l, name); });
+  } else { drawPerson(g); if (cut) drawFoot(g, name); }
+  g.restore();
+  if (name !== "circle" && name !== "none") drawRing(g, name);
+  /* head and shoulders in front of the ring; a head cut off by the photo's edge has to stay inside */
+  if (name === "pop" && photo.box?.top > 2) drawFaded(g, l => {
+    const c = l.createLinearGradient(0, CIRCLE.y - 110, 0, CIRCLE.y - 60);
+    c.addColorStop(0, "#000"); c.addColorStop(1, "rgba(0,0,0,0)"); return c;
+  });
+  g.restore();
 }
 
-/* ---------- photo upload + background removal ---------- */
-const status = (msg, err = false) => { $("status").textContent = msg; $("status").className = "status" + (err ? " err" : ""); };
-
-function hasAlpha(img) {
-  const c = document.createElement("canvas");
-  c.width = 64; c.height = 64;
-  const g = c.getContext("2d"); g.drawImage(img, 0, 0, 64, 64);
-  const d = g.getImageData(0, 0, 64, 64).data;
-  for (let i = 3; i < d.length; i += 4) if (d[i] < 250) return true;
-  return false;
+/* ---------- finishing a cut-out ---------- */
+/* three box blurs, close to a gaussian */
+function blur(src, w, h, sigma) {
+  const r = Math.max(1, Math.round((Math.sqrt(4 * sigma * sigma + 1) - 1) / 2)), n = 2 * r + 1;
+  let a = src, b = new Float32Array(src.length);
+  const pass = (count, len, step, next) => {
+    for (let l = 0; l < count; l++) {
+      const o = l * next, last = o + (len - 1) * step;
+      let sum = a[o] * (r + 1);
+      for (let i = 1; i <= r; i++) sum += a[Math.min(o + i * step, last)];
+      for (let i = 0; i < len; i++) {
+        b[o + i * step] = sum / n;
+        sum += a[Math.min(o + (i + r + 1) * step, last)] - a[Math.max(o + (i - r) * step, o)];
+      }
+    }
+    const t = a === src ? new Float32Array(src.length) : a; a = b; b = t;
+  };
+  for (let i = 0; i < 3; i++) { pass(h, w, 1, w); pass(w, h, w, 1); }
+  return a;
 }
-
-/* crop a cut-out to its visible pixels so every person sits at the same scale */
-function trim(img) {
-  const c = document.createElement("canvas");
-  c.width = img.width; c.height = img.height;
-  const g = c.getContext("2d"); g.drawImage(img, 0, 0);
-  const d = g.getImageData(0, 0, c.width, c.height).data;
-  let x0 = c.width, y0 = c.height, x1 = 0, y1 = 0;
-  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
-    if (d[(y * c.width + x) * 4 + 3] > 16) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+/* Makes a cut-out belong to the card: drops the thin line of the old background around the person,
+   and lets the card's violet light touch the edges and the shadows. The face itself is not retouched. */
+function finish(px, w, h) {
+  const n = w * h, k = Math.max(w, h) / 1125, one = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const a = new Float32Array(n);
+  for (let i = 0; i < n; i++) a[i] = px[i * 4 + 3] / 255;
+  const edge = blur(a, w, h, 1.5 * k), core = blur(a, w, h, 2.6 * k);
+  for (let i = 0; i < n; i++) core[i] = one((core[i] - .93) / .06);
+  const den = blur(core, w, h, 3.2 * k), near = blur(a, w, h, 4 * k), wide = blur(a, w, h, 13 * k), inner = [];
+  for (let c = 0; c < 3; c++) {
+    const t = new Float32Array(n);
+    for (let i = 0; i < n; i++) t[i] = px[i * 4 + c] / 255 * core[i];
+    inner.push(blur(t, w, h, 3.2 * k));
   }
-  if (x1 <= x0 || y1 <= y0) return img;
-  const t = document.createElement("canvas");
-  t.width = x1 - x0 + 1; t.height = y1 - y0 + 1;
-  t.getContext("2d").drawImage(c, -x0, -y0);
-  return t;
+  const shade = [.030, .018, .085], light = [.56, .50, 1], v = [0, 0, 0];
+  for (let i = 0; i < n; i++) {
+    const e = ease(one((edge[i] - .52) / .40));
+    if (!e) { px[i * 4 + 3] = 0; continue; }
+    const m = (1 - core[i]) * one(den[i] * 30), d = Math.max(den[i], 1e-3);
+    for (let c = 0; c < 3; c++) v[c] = mix(px[i * 4 + c] / 255, inner[c][i] / d, m);
+    const l = (1 - (.3 * v[0] + .59 * v[1] + .11 * v[2])) ** 2;
+    for (let c = 0; c < 3; c++) { const t = one(v[c] + shade[c] * l); v[c] = t + .1 * (ease(t) - t); }
+    const dark = 1 - one((.3 * v[0] + .59 * v[1] + .11 * v[2]) * 3);
+    const rim = .75 * (one((1 - wide[i]) * 1.1) * (.36 - .26 * dark) + one((1 - near[i]) * 1.2) ** 1.6 * .5);
+    for (let c = 0; c < 3; c++) px[i * 4 + c] = 255 * (1 - (1 - v[c]) * (1 - light[c] * rim)) + .5;
+    px[i * 4 + 3] = 255 * e + .5;
+  }
+}
+/* where the person is: top of the head, its middle, and how wide the body is on every row */
+function findPerson(px, w, h) {
+  const rows = new Array(h);
+  let top = -1;
+  for (let y = 0; y < h; y++) {
+    let a = -1, b = 0, size = 0;
+    for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 127) { if (a < 0) a = x; b = x; size++; }
+    if (size) rows[y] = [a, b];
+    if (top < 0 && size > w * .06) top = y;
+  }
+  if (top < 0) return null;
+  let sum = 0, mass = 0;
+  for (let y = top; y < Math.min(h, top + h * .28); y++) for (let x = 0; x < w; x++) { const a = px[(y * w + x) * 4 + 3]; sum += a * x; mass += a; }
+  return { x: sum / mass, top, rows };
+}
+function useCut(px, canvas) {
+  const { width: w, height: h } = canvas;
+  photo.box = findPerson(px, w, h);
+  finish(px, w, h);
+  canvas.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+  photo.cut = canvas;
+  placePhoto();
 }
 
-let bgRemoval;
-async function cutOut(file) {
-  status("Removing background… the first time takes a little longer.");
-  try {
-    bgRemoval ??= await import("https://esm.sh/@imgly/background-removal@1.4.5");
-    const blob = await bgRemoval.removeBackground(file);
-    state.cut = trim(await load(URL.createObjectURL(blob)));
-    status("Background removed. Adjust the size and position if needed.");
-  } catch (e) {
-    console.error(e);
-    state.cut = null;
-    $("cutout").checked = false;
-    status("Couldn’t remove the background, so your photo is shown in a round frame instead.", true);
-  }
-  draw();
+/* ---------- ribbon ---------- */
+function drawRibbon(g, label) {
+  const colors = RIBBONS[label];
+  if (!colors) return;
+  const fill = g.createLinearGradient(2871, 1225, 2879, 1360);
+  fill.addColorStop(0, colors[0]); fill.addColorStop(1, colors[1]);
+  g.fillStyle = fill;
+  g.beginPath(); g.moveTo(2871, 1225); g.lineTo(3348, 1225); g.lineTo(3348, 1336); g.lineTo(2791, 1336); g.closePath(); g.fill();
+  /* centred by its visible shape: 3090 is the middle of the slanted ribbon, 1280.5 half its height */
+  g.font = `600 54px ${TEXT}`; g.textAlign = "center"; g.fillStyle = "#fff";
+  const ink = g.measureText(label), cap = g.measureText("H").actualBoundingBoxAscent;
+  g.fillText(label, 3090 + (ink.actualBoundingBoxLeft - ink.actualBoundingBoxRight) / 2, 1280.5 + cap / 2);
 }
+
+/* ---------- name and title ---------- */
+/* one line at full size, shrunk a little if needed, or two balanced lines when it is long */
+function fit(g, text, weight, px) {
+  const width = t => { g.font = `${weight} ${px}px ${TEXT}`; return g.measureText(t).width; };
+  const one = PLATE.w / width(text);
+  if (one >= 1) return { lines: [text], px };
+  const words = text.split(/\s+/);
+  if (one >= .72 || words.length < 2) return { lines: [text], px: px * one };
+  let best;
+  for (let i = 1; i < words.length; i++) {
+    const lines = [words.slice(0, i).join(" "), words.slice(i).join(" ")];
+    const w = Math.max(...lines.map(width));
+    if (!best || w < best.w) best = { lines, w };
+  }
+  return { lines: best.lines, px: px * Math.min(.78, PLATE.w / best.w) };
+}
+function drawText(g, name, title, dim) {
+  const rows = [];
+  const add = (text, weight, px, color, gap) => {
+    const f = fit(g, text, weight, px);
+    f.lines.forEach((t, i) => rows.push({ t, weight, px: f.px, color, cap: f.px * .7, gap: i ? f.px * .5 : gap }));
+  };
+  add(name, 700, NAME_PX, dim ? "rgba(255,255,255,.45)" : "#fff", 0);
+  if (title) add(title, 600, TITLE_PX, "#91b1e2", 66);
+  if (rows.length > 2) rows.forEach(r => { if (r.gap === 66) r.gap = 50; });
+  const height = () => rows.reduce((s, r) => s + r.gap + r.cap, 0);
+  /* two long lines each: scale the block so it keeps its margins inside the plate */
+  const tight = Math.min(1, 205 / height());
+  for (const r of rows) for (const p of ["px", "cap", "gap"]) r[p] *= tight;
+  const total = height();
+  const last = rows[rows.length - 1];
+  let y = PLATE.y - total / 2 - (/[\u0600-\u06ff]/.test(last.t) ? last.px * .17 : 0);   /* Arabic letters reach lower */
+  g.textAlign = "center";
+  for (const r of rows) {
+    y += r.gap + r.cap;
+    g.font = `${r.weight} ${r.px}px ${TEXT}`; g.fillStyle = r.color;
+    g.direction = /[\u0600-\u06ff]/.test(r.t) ? "rtl" : "ltr";
+    g.fillText(r.t, PLATE.x, y);
+  }
+  g.direction = "ltr";
+}
+const NAME_PX = 84.2, TITLE_PX = 58.1;
+
+/* ---------- render ---------- */
+const values = () => ({
+  as: document.querySelector("input[name=as]:checked")?.value,
+  name: $("name").value.trim(),
+  title: $("title").value.trim(),
+});
+function render(g) {
+  const v = values();
+  g.setTransform(g.canvas.width / W, 0, 0, g.canvas.height / H, 0, 0);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(bg, 0, 0, W, H);
+  drawPhoto(g);
+  drawRibbon(g, v.as);
+  drawText(g, v.name || "Your Name", v.title, !v.name);
+}
+let queued = false, saving = false;
+function update() {
+  /* no download while the background is still being removed, or the card would keep it */
+  $("go").disabled = saving || !!photo.img && $("cut").checked && !photo.cut;
+  syncFrame();
+  if (queued || !bg) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    render(card);
+    if (!photo.img) return;
+    const f = frame(), k = $("crop").width / (2 * f.half), x = CIRCLE.x - f.half;
+    crop.setTransform(1, 0, 0, 1, 0, 0);
+    crop.clearRect(0, 0, $("crop").width, $("crop").height);
+    crop.save();
+    crop.setTransform(k, 0, 0, k, -x * k, -f.top * k);
+    if (frameName() === "circle" || frameName() === "arch") { outline(crop, frameName()); crop.clip(); }
+    drawPhoto(crop);
+    crop.restore();
+  });
+}
+/* the handle over the card and the small crop follow the frame in use */
+function syncFrame() {
+  const f = frame(), spot = $("spot").style, tall = Math.round(336 * f.h / (2 * f.half));
+  spot.left = `${(CIRCLE.x - f.half) / W * 100}%`; spot.top = `${f.top / H * 100}%`;
+  spot.width = `${2 * f.half / W * 100}%`; spot.height = `${f.h / H * 100}%`;
+  spot.borderRadius = f.h === ROUND.h ? "50%" : "45% 45% 0 0";
+  $("crop").style.borderRadius = f.h === ROUND.h ? "50%" : "0";
+  if ($("crop").height !== tall) $("crop").height = tall;
+  const waiting = FRAMES[wanted()].cutOnly && !cutReady();
+  $("frameHint").hidden = !waiting;
+  $("frameHint").textContent = !waiting ? "" : !photo.img ? "Add your photo and remove its background to see this frame."
+    : $("cut").checked ? "Removing the background to show this frame…" : "Turn on “Remove background” below to see this frame.";
+}
+/* web fonts load per script, so make sure the typed letters are ready (Arabic comes from its own file) */
+async function loadFonts() {
+  const v = values();
+  await Promise.allSettled([
+    document.fonts.load(`700 90px ${TEXT}`, v.name || "Your Name"),
+    document.fonts.load(`600 62px ${TEXT}`, v.title || "Title"),
+    document.fonts.load(`600 54px ${TEXT}`, "Organizer"),
+  ]);
+}
+
+/* ---------- choosing and moving the photo ---------- */
+function fail(msg) { $("err").textContent = msg; $("err").hidden = !msg; }
 
 async function usePhoto(file) {
-  if (!file || !file.type.startsWith("image/")) return;
-  state.photo = await load(URL.createObjectURL(file));
-  state.photoHasAlpha = hasAlpha(state.photo);
-  if (state.photoHasAlpha) state.photo = trim(state.photo);
-  state.cut = null;
-  ["zoom", "dx", "dy"].forEach(id => $(id).value = id === "zoom" ? 1 : 0);
-  $("adjust").hidden = false;
-  if (state.photoHasAlpha) {
-    $("cutout").checked = false;
-    $("cutout").parentElement.hidden = true;
-    status("Transparent photo detected, used as is.");
-    draw();
-  } else {
-    $("cutout").parentElement.hidden = false;
-    draw();
-    if ($("cutout").checked) cutOut(file);
+  if (!file) return;
+  fail("");
+  const url = URL.createObjectURL(file);
+  try {
+    const src = await loadImage(url);
+    /* phone photos are huge; a smaller copy keeps dragging smooth */
+    const k = Math.min(1, 2600 / Math.max(src.width, src.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+    const g = c.getContext("2d");
+    g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
+    Object.assign(photo, { img: c, cut: null, box: null, clear: false, moved: false });
+    $("cut").checked = false; $("cutStatus").textContent = "";
+    /* a photo that already comes without a background is finished straight away */
+    const small = shrink(c), px = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
+    let empty = 0;
+    for (let i = 3; i < px.length; i += 4) if (px[i] < 8) empty++;
+    if (empty > px.length / 4 * .05) { photo.clear = true; useCut(px, small); }
+    placePhoto();
+    syncPhoto();
+  } catch {
+    fail("This photo can’t be opened here. Try a JPG or PNG.");
+  } finally {
+    URL.revokeObjectURL(url);
+    $("file").value = "";
   }
-  state.file = file;
+}
+function shrink(img) {
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+  const g = c.getContext("2d", { willReadFrequently: true });
+  g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+function syncPhoto() {
+  const has = !!photo.img;
+  $("cutRow").hidden = photo.clear;
+  $("add").hidden = has; $("photo").hidden = !has;
+  $("spot").classList.toggle("has", has);
+  $("spot").setAttribute("aria-label", has ? "Drag to move your photo" : "Add your photo");
+  update();
+}
+const pick = () => $("file").click();
+$("add").onclick = $("change").onclick = pick;
+$("spot").onclick = () => { if (!photo.img) pick(); };
+$("remove").onclick = () => { Object.assign(photo, { img: null, cut: null, box: null, clear: false }); $("cut").checked = false; $("cutStatus").textContent = ""; syncPhoto(); };
+$("file").onchange = e => usePhoto(e.target.files[0]);
+
+/* background removal runs in the browser; its model is only downloaded when someone asks for it */
+let remover, tries = 0;
+
+/* keep the largest solid shape and clear stray specks left around it */
+function keepPerson(px, w, h) {
+  const label = new Int32Array(w * h), stack = new Int32Array(w * h), sizes = [0];
+  for (let i = 0; i < label.length; i++) {
+    if (label[i] || px[i * 4 + 3] < 16) continue;
+    const id = sizes.length;
+    let top = 0, size = 0;
+    stack[top++] = i; label[i] = id;
+    while (top) {
+      const p = stack[--top], x = p % w;
+      size++;
+      for (const q of [x ? p - 1 : -1, x < w - 1 ? p + 1 : -1, p - w, p + w]) {
+        if (q >= 0 && q < label.length && !label[q] && px[q * 4 + 3] >= 16) { label[q] = id; stack[top++] = q; }
+      }
+    }
+    sizes.push(size);
+  }
+  const main = sizes.indexOf(Math.max(...sizes));
+  for (let i = 0; i < label.length; i++) if (label[i] !== main) px[i * 4 + 3] = 0;
 }
 
-$("photo").addEventListener("change", e => usePhoto(e.target.files[0]));
-const drop = $("drop");
-["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("drag"); }));
-["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("drag"); }));
-drop.addEventListener("drop", e => usePhoto(e.dataTransfer.files[0]));
+$("cut").onchange = async () => {
+  const { img } = photo;
+  const say = t => { if (photo.img === img) $("cutStatus").textContent = $("cut").checked ? t : ""; };
+  placePhoto(); update();
+  say(photo.cut ? "" : "Working…");
+  if (!$("cut").checked || photo.cut || photo.busy === img) return;
+  photo.busy = img;
+  try {
+    remover ??= await import("https://esm.sh/@imgly/background-removal@1.4.5" + (tries ? `?try=${tries}` : ""));
+    const small = shrink(img), { width: w, height: h } = small, g = small.getContext("2d");
+    /* raw pixels in and out: the library's own image handling breaks on iPhones before iOS 16.4 */
+    const raw = "image/x-rgba8";
+    const input = new Blob([g.getImageData(0, 0, w, h).data], { type: `${raw};width=${w};height=${h}` });
+    const loaded = {};
+    const out = await remover.removeBackground(input, {
+      model: "small",
+      output: { format: raw },
+      progress: (key, now, all) => {
+        if (!key.startsWith("fetch")) return say("Working…");
+        loaded[key] = [now, all];
+        const [a, b] = Object.values(loaded).reduce((s, v) => [s[0] + v[0], s[1] + v[1]], [0, 0]);
+        say(`Getting ready, ${Math.round(100 * a / b)}%`);
+      },
+    });
+    const px = new Uint8ClampedArray(await out.arrayBuffer());
+    keepPerson(px, w, h);
+    if (photo.img === img) useCut(px, small);
+    say("");
+  } catch (e) {
+    console.error(e);
+    remover = undefined; tries++;
+    say("Didn’t work, try again.");
+    if (photo.img === img) { $("cut").checked = false; placePhoto(); }
+  } finally {
+    if (photo.busy === img) photo.busy = null;
+    update();
+  }
+};
 
-$("cutout").addEventListener("change", () => {
-  if ($("cutout").checked && !state.cut && state.file) cutOut(state.file); else draw();
-});
-$("clear").addEventListener("click", () => {
-  Object.assign(state, { photo: null, cut: null, file: null, photoHasAlpha: false });
-  $("photo").value = ""; $("adjust").hidden = true; status(""); draw();
-});
+function setZoom(z) {
+  z = Math.max(1, Math.min(3, z));
+  photo.x *= z / photo.zoom; photo.y *= z / photo.zoom; photo.zoom = z;
+  $("zoom").value = z;
+  clampPhoto(); update();
+}
+$("zoom").oninput = e => { photo.moved = true; setZoom(+e.target.value); };
+
+/* drag with one finger or the mouse, pinch with two */
+for (const el of [$("spot"), $("crop")]) {
+  const points = new Map();
+  const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  el.addEventListener("pointerdown", e => {
+    if (!photo.img) return;
+    el.setPointerCapture(e.pointerId);
+    points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  el.addEventListener("pointermove", e => {
+    const p = points.get(e.pointerId);
+    if (!p || !photo.img) return;
+    const before = points.size === 2 ? spread() : 0;
+    const k = 2 * frame().half / el.clientWidth / points.size;
+    photo.moved = true;
+    photo.x += (e.clientX - p.x) * k; photo.y += (e.clientY - p.y) * k;
+    p.x = e.clientX; p.y = e.clientY;
+    if (before) setZoom(photo.zoom * spread() / before);
+    clampPhoto(); update();
+  });
+  for (const t of ["pointerup", "pointercancel"]) el.addEventListener(t, e => points.delete(e.pointerId));
+}
+
+/* dropping a photo anywhere on the page works too */
+addEventListener("dragover", e => { e.preventDefault(); $("add").classList.add("drag"); });
+addEventListener("dragleave", () => $("add").classList.remove("drag"));
+addEventListener("drop", e => { e.preventDefault(); $("add").classList.remove("drag"); usePhoto(e.dataTransfer.files[0]); });
 
 /* ---------- form ---------- */
-function syncKind() {
-  const vol = document.querySelector("input[name=kind]:checked").value === "member";
-  const group = $("role").selectedOptions[0].dataset.group;
-  $("roleWrap").hidden = vol;
-  $("customWrap").hidden = vol || group !== "custom";
-  $("teamWrap").hidden = !vol && group !== "team";
-  $("teamCustomWrap").hidden = $("teamWrap").hidden || $("team").value !== "custom";
-}
-document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", () => { syncKind(); draw(); }));
-$("role").addEventListener("input", syncKind);
-$("team").addEventListener("input", syncKind);
-$("line").addEventListener("input", () => { $("lineCustomWrap").hidden = $("line").value !== "custom"; });
-["title", "name", "role", "custom", "team", "teamCustom", "line", "lineCustom", "zoom", "dx", "dy"].forEach(id => $(id).addEventListener("input", draw));
-
-$("f").addEventListener("submit", e => {
-  e.preventDefault();
-  $("dl").disabled = true;
-  canvas.toBlob(blob => {
-    const a = document.createElement("a");
-    const slug = ($("name").value.trim() || "post").replace(/[^\p{L}\p{N}]+/gu, "-");
-    a.href = URL.createObjectURL(blob);
-    a.download = `HIH7-${slug}.png`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    $("dl").disabled = false;
-  }, "image/png");
+$("frames").addEventListener("change", placePhoto);
+$("form").addEventListener("input", async e => {
+  if (["zoom", "file", "cut"].includes(e.target.id)) return;
+  update();
+  await loadFonts();
+  update();
 });
 
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS) $("go").textContent = "Save card";
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  saving = true; update();
+  try {
+    await loadFonts();
+    const c = document.createElement("canvas");
+    c.width = W; c.height = H;
+    render(c.getContext("2d"));
+    const blob = await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error("empty")), "image/png"));
+    const slug = $("name").value.trim().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+    await save(new File([blob], `HIH7-${slug || "card"}.png`, { type: "image/png" }));
+  } catch (err) {
+    console.error(err);
+    fail("The card couldn’t be saved. Please try again.");
+  } finally {
+    saving = false; update();
+  }
+});
+
+async function save(file) {
+  /* on iPhone the share sheet is the only way straight into Photos */
+  if (isIOS) {
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (e) { if (e.name === "AbortError") return; }
+    }
+    $("holdImg").src = URL.createObjectURL(file);
+    $("hold").showModal();
+    return;
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(file);
+  a.download = file.name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+$("holdClose").onclick = () => $("hold").close();
+$("hold").addEventListener("close", () => URL.revokeObjectURL($("holdImg").src));
+
 /* ---------- start ---------- */
-const [bg, glow, mark, word, hosts] = await Promise.all(
-  ["assets/bg.jpg", "assets/glow.png", "assets/hih-mark.png", "assets/hih-wordmark.png", "assets/ksau-mushkat-white.png"].map(load));
-Object.assign(A, { bg, glow, mark, word, hosts });
-await Promise.all([600, 700].map(w => document.fonts.load(font(w, 40))));
-syncKind();
-draw();
+/* ?frame=arch opens the page on that frame */
+const asked = new URLSearchParams(location.search).get("frame");
+if (Object.hasOwn(FRAMES, asked)) document.querySelector(`input[name=frame][value=${asked}]`).checked = true;
+[bg, behind, plain] = await Promise.all(["assets/card-bg.jpg", "assets/photo-bg.jpg", "assets/card-plain.jpg"].map(loadImage));
+update();
+await loadFonts();
+update();
 </script>
 </body>
 </html>
