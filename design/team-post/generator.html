@@ -220,7 +220,7 @@ const card = $("card").getContext("2d");
 const crop = $("crop").getContext("2d");
 /* cut: same photo without its background, box: where the person is in it, clear: came without a background.
    x, y: offset of the photo's centre from the frame's. moved: placed by hand, so leave it there */
-const photo = { img: null, cut: null, box: null, clear: false, zoom: 1, x: 0, y: 0, moved: false };
+const photo = { img: null, cut: null, box: null, clear: false, step: "", zoom: 1, x: 0, y: 0, moved: false };
 let bg, behind, plain;
 
 const loadImage = src => new Promise((ok, fail) => {
@@ -585,8 +585,8 @@ async function usePhoto(file) {
     c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
-    Object.assign(photo, { img: c, cut: null, box: null, clear: false, moved: false });
-    $("cut").checked = false; $("cutStatus").textContent = "";
+    Object.assign(photo, { img: c, cut: null, box: null, clear: false, step: "", moved: false });
+    $("cut").checked = false; showStep();
     /* a photo that already comes without a background is finished straight away */
     const small = shrink(c), px = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
     let empty = 0;
@@ -594,6 +594,8 @@ async function usePhoto(file) {
     if (empty > px.length / 4 * .05) { photo.clear = true; useCut(px, small); }
     placePhoto();
     syncPhoto();
+    /* a computer has the power to start before being asked, so the result is there on the click */
+    if (!photo.clear) { if (!slow() && matchMedia("(pointer: fine)").matches) cutOut(); else getAhead(); }
   } catch {
     fail("This photo can’t be opened here. Try a JPG or PNG.");
   } finally {
@@ -619,11 +621,83 @@ function syncPhoto() {
 const pick = () => $("file").click();
 $("add").onclick = $("change").onclick = pick;
 $("spot").onclick = () => { if (!photo.img) pick(); };
-$("remove").onclick = () => { Object.assign(photo, { img: null, cut: null, box: null, clear: false }); $("cut").checked = false; $("cutStatus").textContent = ""; syncPhoto(); };
+$("remove").onclick = () => { Object.assign(photo, { img: null, cut: null, box: null, clear: false }); $("cut").checked = false; showStep(); syncPhoto(); };
 $("file").onchange = e => usePhoto(e.target.files[0]);
 
-/* background removal runs in the browser; its model is only downloaded when someone asks for it */
-let remover, tries = 0;
+/* Background removal runs in the browser: MODNet (Apache 2.0), a small model made for portraits, on
+   ONNX Runtime. Both (about 16 MB) start loading when someone begins filling the form, so they are
+   usually there once a photo is added. Use the fp16 model: the smaller quantized ones eat into shemaghs. */
+const ENGINE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+const MODEL = "https://huggingface.co/Xenova/modnet/resolve/fa2fa546052fba4c08921230a26cc69a333fca12/onnx/model_fp16.onnx";
+const WORKER = `
+import { env, InferenceSession, Tensor } from "${ENGINE}ort.wasm.min.mjs";
+env.wasm.wasmPaths = "${ENGINE}"; env.wasm.numThreads = 1;
+let session;
+onmessage = async ({ data: { model, x, w, h } }) => {
+  try {
+    if (model) { session = await InferenceSession.create(model); postMessage({}); return; }
+    const out = await session.run({ [session.inputNames[0]]: new Tensor("float32", x, [1, 3, h, w]) });
+    postMessage({ alpha: out[session.outputNames[0]].data });
+  } catch (e) { postMessage({ error: String(e) }); }
+};`;
+const SHELF = "hih7-cutout";   /* the model stays in the browser's storage for the next visit */
+let ready, loaded = 0, onLoad = () => {};
+
+async function getModel() {
+  const shelf = await globalThis.caches?.open(SHELF).catch(() => null), kept = await shelf?.match(MODEL);
+  if (kept) { loaded = 1; return kept.arrayBuffer(); }
+  const res = await fetch(MODEL);
+  if (!res.ok) throw new Error(`model: ${res.status}`);
+  const all = +res.headers.get("content-length"), parts = [], reader = res.body.getReader();
+  for (let size = 0, step; !(step = await reader.read()).done;) {
+    parts.push(step.value); size += step.value.length;
+    loaded = Math.min(.99, size / (all || 13e6)); onLoad();
+  }
+  loaded = 1; onLoad();
+  const model = new Blob(parts);
+  if (all && model.size !== all) throw new Error("model: incomplete");
+  shelf?.put(MODEL, new Response(model)).catch(() => {});
+  return model.arrayBuffer();
+}
+/* resolves to ask(message): one question to the worker at a time */
+function prepare() {
+  return ready ??= (async () => {
+    const model = await getModel();
+    const worker = new Worker(URL.createObjectURL(new Blob([WORKER], { type: "text/javascript" })), { type: "module" });
+    let line = Promise.resolve();
+    const ask = (message, move) => line = line.catch(() => {}).then(() => new Promise((ok, fail) => {
+      worker.onmessage = ({ data }) => data.error ? fail(new Error(data.error)) : ok(data);
+      worker.onerror = e => fail(new Error(e.message || "worker"));
+      worker.postMessage(message, move);
+    }));
+    try { await ask({ model }, [model]); }
+    catch (e) { worker.terminate(); globalThis.caches?.delete(SHELF); throw e; }
+    return ask;
+  })().catch(e => { ready = undefined; loaded = 0; throw e; });
+}
+const slow = () => navigator.connection?.saveData || /2g|3g/.test(navigator.connection?.effectiveType);
+const getAhead = () => { if (!slow()) prepare().catch(() => {}); };
+for (const t of ["pointerdown", "focusin"]) $("form").addEventListener(t, getAhead, { once: true });
+
+/* the photo's pixels with everything but the person see-through */
+async function cutPixels(ask, small) {
+  const { width: w, height: h } = small, k = 512 / Math.min(w, h);
+  const fit = v => Math.min(1024, Math.round(v * k / 32) * 32), mw = fit(w), mh = fit(h), n = mw * mh;
+  const sized = (img, w, h) => {
+    const c = document.createElement("canvas"); c.width = w; c.height = h;
+    const g = c.getContext("2d", { willReadFrequently: true });
+    g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, w, h);
+    return { c, g, data: g.getImageData(0, 0, w, h) };
+  };
+  const mask = sized(small, mw, mh), d = mask.data.data, x = new Float32Array(3 * n);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) x[c * n + i] = d[i * 4 + c] / 127.5 - 1;
+  const { alpha } = await ask({ x, w: mw, h: mh }, [x.buffer]);
+  for (let i = 0; i < n; i++) d[i * 4 + 3] = 255 * alpha[i] + .5;
+  mask.g.putImageData(mask.data, 0, 0);
+  const soft = sized(mask.c, w, h).data.data, px = small.getContext("2d").getImageData(0, 0, w, h).data;
+  for (let i = 3; i < px.length; i += 4) px[i] = soft[i];
+  return px;
+}
 
 /* keep the largest solid shape and clear stray specks left around it */
 function keepPerson(px, w, h) {
@@ -646,44 +720,32 @@ function keepPerson(px, w, h) {
   for (let i = 0; i < label.length; i++) if (label[i] !== main) px[i * 4 + 3] = 0;
 }
 
-$("cut").onchange = async () => {
+function showStep() { $("cutStatus").textContent = $("cut").checked ? photo.step : ""; }
+async function cutOut() {
   const { img } = photo;
-  const say = t => { if (photo.img === img) $("cutStatus").textContent = $("cut").checked ? t : ""; };
-  placePhoto(); update();
-  say(photo.cut ? "" : "Working…");
-  if (!$("cut").checked || photo.cut || photo.busy === img) return;
+  if (!img || photo.cut || photo.busy === img) return;
   photo.busy = img;
+  const say = t => { if (photo.img === img) { photo.step = t; showStep(); } };
   try {
-    remover ??= await import("https://esm.sh/@imgly/background-removal@1.4.5" + (tries ? `?try=${tries}` : ""));
-    const small = shrink(img), { width: w, height: h } = small, g = small.getContext("2d");
-    /* raw pixels in and out: the library's own image handling breaks on iPhones before iOS 16.4 */
-    const raw = "image/x-rgba8";
-    const input = new Blob([g.getImageData(0, 0, w, h).data], { type: `${raw};width=${w};height=${h}` });
-    const loaded = {};
-    const out = await remover.removeBackground(input, {
-      model: "small",
-      output: { format: raw },
-      progress: (key, now, all) => {
-        if (!key.startsWith("fetch")) return say("Working…");
-        loaded[key] = [now, all];
-        const [a, b] = Object.values(loaded).reduce((s, v) => [s[0] + v[0], s[1] + v[1]], [0, 0]);
-        say(`Getting ready, ${Math.round(100 * a / b)}%`);
-      },
-    });
-    const px = new Uint8ClampedArray(await out.arrayBuffer());
-    keepPerson(px, w, h);
+    onLoad = () => say(loaded < 1 ? `Getting ready, ${Math.round(100 * loaded)}%` : "Working…");
+    onLoad();
+    const ask = await prepare();
+    say("Working…");
+    const small = shrink(img), px = await cutPixels(ask, small);
+    keepPerson(px, small.width, small.height);
+    if (!findPerson(px, small.width, small.height)) throw new Error("nobody");
     if (photo.img === img) useCut(px, small);
     say("");
   } catch (e) {
     console.error(e);
-    remover = undefined; tries++;
-    say("Didn’t work, try again.");
+    say(e.message === "nobody" ? "No person found in this photo." : "Didn’t work, try again.");
     if (photo.img === img) { $("cut").checked = false; placePhoto(); }
   } finally {
     if (photo.busy === img) photo.busy = null;
     update();
   }
-};
+}
+$("cut").onchange = () => { placePhoto(); showStep(); update(); if ($("cut").checked) cutOut(); };
 
 function setZoom(z) {
   z = Math.max(1, Math.min(3, z));
