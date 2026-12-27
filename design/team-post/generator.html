@@ -7,7 +7,7 @@
 <meta name="description" content="Make your 7th Health Innovation Hackathon card: add your name and photo, then download.">
 <meta property="og:title" content="I'm attending HIH7: make your card">
 <meta property="og:description" content="Add your name and photo, then download your 7th Health Innovation Hackathon card.">
-<meta property="og:image" content="https://hihcard.vercel.app/preview-v2.jpg">
+<meta property="og:image" content="https://hihcard.vercel.app/preview-v3.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="628">
 <meta property="og:url" content="https://hihcard.vercel.app/">
@@ -15,6 +15,7 @@
 <meta name="theme-color" content="#f5f3fc">
 <link rel="icon" href="assets/hih-mark.png">
 <link rel="preload" as="image" href="assets/card-bg.jpg">
+<link rel="preload" as="image" href="assets/card-plain.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -59,16 +60,6 @@ legend, .field > span { display: block; font-size: 14px; font-weight: 600; margi
 .chips span:hover { border-color: var(--field-line); }
 .chips input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 
-.frames { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.frames input { position: absolute; opacity: 0; pointer-events: none; }
-.frames span { display: grid; justify-items: center; gap: 4px; padding: 10px 4px 8px; border-radius: 8px; border: 1px solid var(--line); font-size: 13px; font-weight: 500; cursor: pointer; }
-.frames svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.5; }
-.frames svg .p { fill: currentColor; stroke: none; opacity: .28; }
-.frames span:hover { border-color: var(--field-line); }
-.frames input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
-.frames input:focus-visible + span { outline: 3px solid #b89bff; outline-offset: 2px; }
-.hint { font-size: 14px; color: var(--muted); margin-top: 8px; }
-
 input[type=text] { width: 100%; height: 48px; font: 500 16px Poppins, "IBM Plex Sans Arabic", sans-serif; color: var(--ink); background: #fff; border: 1px solid var(--field-line); border-radius: 8px; padding: 0 14px; }
 input::placeholder { color: #756e9c; font-weight: 400; }
 :focus-visible, .chips input:focus-visible + span { outline: 3px solid #b89bff; outline-offset: 2px; }
@@ -77,7 +68,7 @@ button { font: 600 16px Poppins, sans-serif; cursor: pointer; border-radius: 8px
 .add { width: 100%; height: 48px; background: var(--soft); color: var(--link); border: 0; }
 .add:hover, .add.drag { background: #ebd2f9; }
 .photo { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: center; }
-.crop { width: 112px; height: auto; cursor: grab; touch-action: none; display: block; }
+.crop { border-radius: 50%; width: 112px; height: auto; cursor: grab; touch-action: none; display: block; }
 .crop:active { cursor: grabbing; }
 .photo p { font-size: 14px; color: var(--muted); }
 .photo input { width: 100%; height: 32px; accent-color: var(--accent); }
@@ -129,24 +120,12 @@ dialog button { width: 100%; height: 48px; border: 0; background: var(--soft); c
     <fieldset>
       <legend>I’m attending as</legend>
       <div class="chips" id="chips">
-        <label><input type="radio" name="as" value="Mentor" required><span style="--dot:#cb9336">Mentor</span></label>
+        <label><input type="radio" name="as" value="Participant" required><span style="--dot:#5695d0">Participant</span></label>
+        <label><input type="radio" name="as" value="Mentor"><span style="--dot:#cb9336">Mentor</span></label>
         <label><input type="radio" name="as" value="Judge"><span style="--dot:#3d8c82">Judge</span></label>
         <label><input type="radio" name="as" value="Organizer"><span style="--dot:#9764ea">Organizer</span></label>
-        <label><input type="radio" name="as" value="none"><span>No ribbon</span></label>
+        <label><input type="radio" name="as" value="Attendee"><span>Attendee</span></label>
       </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Photo frame</legend>
-      <div class="frames" id="frames">
-        <label><input type="radio" name="frame" value="circle" checked><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" stroke-width="3"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 26.5c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Circle</span></label>
-        <label><input type="radio" name="frame" value="fine"><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 26.5c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Fine ring</span></label>
-        <label><input type="radio" name="frame" value="double"><span><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12"/><path d="M12 1.2A15 15 0 0 1 30.8 14M20 30.8A15 15 0 0 1 1.2 18"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 25.8c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Double ring</span></label>
-        <label><input type="radio" name="frame" value="pop"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 6.5a12.5 12.5 0 1 0 11 0"/><path class="p" d="M16 2.5a5.6 5.6 0 1 1 0 11.2 5.6 5.6 0 0 1 0-11.2ZM6.5 25.5c.5-6 4.5-9.5 9.5-9.5s9 3.5 9.5 9.5Z"/></svg>Out of ring</span></label>
-        <label><input type="radio" name="frame" value="arch"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 30V16C5 9 10 5 16 2c6 3 11 7 11 14v14"/><path class="p" d="M16 8.5a4.6 4.6 0 1 1 0 9.2 4.6 4.6 0 0 1 0-9.2ZM7 30c.6-5 4.3-7.6 9-7.6s8.4 2.6 9 7.6Z"/></svg>Arch</span></label>
-        <label><input type="radio" name="frame" value="none"><span><svg viewBox="0 0 32 32" aria-hidden="true"><path class="p" d="M16 4a6 6 0 1 1 0 12 6 6 0 0 1 0-12ZM4 30c.7-7 5.5-11.5 12-11.5S27.3 23 28 30Z"/></svg>No frame</span></label>
-      </div>
-      <p class="hint" id="frameHint" role="status" hidden></p>
     </fieldset>
 
     <label class="field"><span>Name</span>
@@ -187,28 +166,18 @@ dialog button { width: 100%; height: 48px; border: 0; background: var(--soft); c
 </dialog>
 
 <script type="module">
-/* The card is the approved design (assets/card-bg.jpg, 3840 × 2008) with the photo,
-   category ribbon, name and title drawn on top. All numbers below are in its pixels.
-   "Circle" is the frame of that design; the other frames are drawn over PLAIN, the same
-   piece of the card without the circle. */
+/* The card is the approved design (assets/card-bg.jpg, 3840 × 2008) with the photo, category ribbon,
+   name and title drawn on top. The approved photo frame is "out of ring": a fine ring with the head and
+   shoulders in front of it. It is drawn over PLAIN, the same piece of the card without the design's
+   first circle. All numbers below are in the card's pixels. */
 const W = 3840, H = 2008;
-const CIRCLE = { x: 2821.5, y: 811, r: 442 };
+const RING = { x: 2821.5, y: 811, r: 442 };
 const PLAIN = { x: 2172, y: 160, w: 1300, h: 1175 };   /* assets/card-plain.jpg; ends where the name plate starts */
-/* half, top, h: the box the photo fills. head: space above the head once the background is gone.
-   cutOnly: needs a photo without its background, and shows the fine ring until there is one */
-const ROUND = { half: 442, top: 369, h: 884, head: 62 };
-const FRAMES = {
-  circle: { ...ROUND },
-  fine: { ...ROUND },
-  double: { ...ROUND },
-  pop: { ...ROUND, head: -62, cutOnly: true },
-  arch: { half: 420, top: 320, h: 1015, head: 88 },
-  none: { half: 515, top: 320, h: 1015, head: 40, cutOnly: true },
-};
-const ARCH = { side: 420, off: 150, spring: 880, foot: 1336 };
-const BEHIND = { x: 2379, y: 368 };   /* where assets/photo-bg.jpg sits: the part of the card the circle hides */
+const FRAME = { half: 442, top: 369, h: 884, head: -62 };   /* the box the photo fills; the head rises 62 above it */
 const PLATE = { x: 2821.5, y: 1491, w: 900 };   /* 1050 × 312: 75 px clear on each side */
+/* attendees have no ribbon */
 const RIBBONS = {
+  Participant: ["#64a6de", "#4882c0"],
   Mentor: ["#d49f3e", "#c4892d"],
   Judge: ["#45968c", "#358079"],
   Organizer: ["#a071f2", "#905be1"],
@@ -221,7 +190,7 @@ const crop = $("crop").getContext("2d");
 /* cut: same photo without its background, box: where the person is in it, clear: came without a background.
    x, y: offset of the photo's centre from the frame's. moved: placed by hand, so leave it there */
 const photo = { img: null, cut: null, box: null, clear: false, step: "", zoom: 1, x: 0, y: 0, moved: false };
-let bg, behind, plain;
+let bg, plain;
 
 const loadImage = src => new Promise((ok, fail) => {
   const i = new Image(); i.onload = () => ok(i); i.onerror = fail; i.src = src;
@@ -229,15 +198,11 @@ const loadImage = src => new Promise((ok, fail) => {
 
 /* ---------- photo ---------- */
 const cutReady = () => !!photo.cut && (photo.clear || $("cut").checked);
-const wanted = () => document.querySelector("input[name=frame]:checked").value;
-const frameName = () => FRAMES[wanted()].cutOnly && !cutReady() ? "fine" : wanted();
-const frame = () => FRAMES[frameName()];
-
-const cover = f => Math.max(2 * f.half / photo.img.width, f.h / photo.img.height);
-const photoScale = () => cover(frame()) * photo.zoom;
+const cover = () => Math.max(2 * FRAME.half / photo.img.width, FRAME.h / photo.img.height);
+const photoScale = () => cover() * photo.zoom;
 /* the photo always covers the frame, so it can't be dragged out of place */
 function clampPhoto() {
-  const f = frame(), k = photoScale();
+  const f = FRAME, k = photoScale();
   const mx = photo.img.width * k / 2 - f.half, my = photo.img.height * k / 2 - f.h / 2;
   photo.x = Math.max(-mx, Math.min(mx, photo.x));
   photo.y = Math.max(-my, Math.min(my, photo.y));
@@ -245,12 +210,12 @@ function clampPhoto() {
 /* first position: with the background gone we know where the person is, so centre the head and fill the frame */
 function placePhoto() {
   if (!photo.img) return;
-  const f = frame(), { width: w, height: h } = photo.img;
+  const f = FRAME, { width: w, height: h } = photo.img;
   if (!photo.moved) {
     Object.assign(photo, { zoom: 1, x: 0, y: 0 });
     if (cutReady() && photo.box) {
       const q = w / photo.cut.width, { rows } = photo.box, hx = photo.box.x * q, top = photo.box.top * q;
-      const head = photo.box.top > 2 ? f.head : 0, least = cover(f);
+      const head = photo.box.top > 2 ? f.head : 0, least = cover();
       let s = Math.max(least, Math.min(1.6 * least, f.half / Math.min(hx, w - hx)), (f.h - head) / (h - top));
       const wide = () => {
         let a = Infinity, b = 0;
@@ -273,110 +238,76 @@ function placePhoto() {
 
 const mix = (a, b, t) => a + (b - a) * t;
 const ease = t => t * t * (3 - 2 * t);
-/* the frame's outline, d pixels further out */
-function outline(g, name, d = 0) {
-  g.beginPath();
-  if (name === "arch") {
-    const { side, off, spring, foot } = ARCH, R = side + off + d, tip = Math.acos(off / R);
-    g.moveTo(CIRCLE.x - side - d, foot); g.lineTo(CIRCLE.x - side - d, spring);
-    g.arc(CIRCLE.x + off, spring, R, Math.PI, Math.PI + tip);
-    g.arc(CIRCLE.x - off, spring, R, -tip, 0);
-    g.lineTo(CIRCLE.x + side + d, foot);
-  } else if (name === "none") g.rect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
-  else g.arc(CIRCLE.x, CIRCLE.y, CIRCLE.r + d, 0, Math.PI * 2);
-}
+const circle = (g, d = 0) => { g.beginPath(); g.arc(RING.x, RING.y, RING.r + d, 0, Math.PI * 2); };
 function drawPerson(g) {
-  const f = frame(), k = photoScale(), w = photo.img.width * k, h = photo.img.height * k;
+  const f = FRAME, k = photoScale(), w = photo.img.width * k, h = photo.img.height * k;
   g.imageSmoothingQuality = "high";
-  g.drawImage(cutReady() ? photo.cut : photo.img, CIRCLE.x + photo.x - w / 2, f.top + f.h / 2 + photo.y - h / 2, w, h);
+  g.drawImage(cutReady() ? photo.cut : photo.img, RING.x + photo.x - w / 2, f.top + f.h / 2 + photo.y - h / 2, w, h);
 }
 /* the person on a layer of their own, faded out along a gradient */
 const layer = document.createElement("canvas");
-function drawFaded(g, fade, after) {
+function drawFaded(g, fade) {
   const k = g.getTransform().a, l = layer.getContext("2d");
   layer.width = Math.round(PLAIN.w * k); layer.height = Math.round(PLAIN.h * k);
   l.setTransform(k, 0, 0, k, -PLAIN.x * k, -PLAIN.y * k);
-  drawPerson(l); after?.(l);
+  drawPerson(l);
   l.globalCompositeOperation = "destination-in";
   l.fillStyle = fade(l); l.fillRect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
   g.drawImage(layer, PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
 }
 /* soft violet light behind the person: dark clothes and hair keep an outline */
-function drawLight(g, name) {
-  const [y, rx, ry, a] = name === "arch" ? [891, 500, 620, .66] : name === "none" ? [871, 620, 640, .72] : [851, 470, 470, .62];
+function drawLight(g) {
   g.save();
   g.globalCompositeOperation = "screen";
-  g.translate(CIRCLE.x, y); g.scale(rx, ry);
+  g.translate(RING.x, 851); g.scale(470, 470);
   const fill = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-  for (let i = 0; i <= 12; i++) fill.addColorStop(i / 12, `rgba(105,74,196,${(ease(1 - i / 12) * a).toFixed(4)})`);
+  for (let i = 0; i <= 12; i++) fill.addColorStop(i / 12, `rgba(105,74,196,${(ease(1 - i / 12) * .62).toFixed(4)})`);
   g.fillStyle = fill; g.fillRect(-1, -1, 2, 2);
   g.restore();
 }
 /* the person settles into the card's shade towards the bottom */
-function drawFoot(g, name) {
-  const [from, to, a] = name === "arch" ? [1080, 1336, .55] : name === "none" ? [1060, 1336, .75] : [901, 1253, .55];
-  const fill = g.createLinearGradient(0, from, 0, to);
-  for (let i = 0; i <= 8; i++) fill.addColorStop(i / 8, `rgba(11,9,33,${((i / 8) ** 1.5 * a).toFixed(4)})`);
-  g.fillStyle = fill; g.fillRect(PLAIN.x, from, PLAIN.w, to - from + 2);
+function drawFoot(g) {
+  const fill = g.createLinearGradient(0, 901, 0, 1253);
+  for (let i = 0; i <= 8; i++) fill.addColorStop(i / 8, `rgba(11,9,33,${((i / 8) ** 1.5 * .55).toFixed(4)})`);
+  g.fillStyle = fill; g.fillRect(PLAIN.x, 901, PLAIN.w, 354);
 }
-function drawSilhouette(g, name) {
-  const low = name === "arch" ? 40 : 0;
+/* stands in for the photo until there is one, already out of the ring */
+function drawHead(g) { g.fillStyle = "#fff"; g.beginPath(); g.arc(RING.x, 512, 192, 0, Math.PI * 2); g.fill(); }
+function drawBody(g) {
   g.fillStyle = "#15152f"; g.fillRect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
-  g.fillStyle = "#fff";
-  g.beginPath(); g.arc(CIRCLE.x, 690 + low, 172, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.ellipse(CIRCLE.x, 1254 + low, 322, 340, 0, 0, Math.PI * 2); g.fill();
-  if (name === "arch") g.fillRect(CIRCLE.x - 322, 1254 + low, 644, 200);
+  g.fillStyle = "#fff"; g.beginPath(); g.ellipse(RING.x, 1200, 356, 440, 0, 0, Math.PI * 2); g.fill();
 }
-function drawRing(g, name) {
-  const down = (a, b) => { const c = g.createLinearGradient(0, a, 0, b); c.addColorStop(0, "#a9c6ff"); c.addColorStop(1, "#a184f2"); return c; };
-  const line = (d, w, style, alpha = 1) => { outline(g, name, d); g.lineWidth = w; g.strokeStyle = style; g.globalAlpha = alpha; g.stroke(); g.globalAlpha = 1; };
-  const [at, reach, a] = { fine: [5, 26, .42], pop: [5, 26, .42], double: [4, 22, .34], arch: [4, 24, .36] }[name];
+function drawRing(g) {
+  const at = 5, reach = 26, n = 28, far = reach * 4.5;
   g.save();
-  g.globalCompositeOperation = "screen";
-  for (let i = 1, n = 28, far = reach * 4.5; i <= n; i++) {
-    line(at, 2 * far * i / n, "#8f79ee", a * (Math.exp(-far * (i - 1) / n / reach) - Math.exp(-far * i / n / reach)));
+  g.globalCompositeOperation = "screen"; g.strokeStyle = "#8f79ee";
+  for (let i = 1; i <= n; i++) {
+    circle(g, at); g.lineWidth = 2 * far * i / n;
+    g.globalAlpha = .42 * (Math.exp(-far * (i - 1) / n / reach) - Math.exp(-far * i / n / reach));
+    g.stroke();
   }
   g.restore();
-  const y = name === "arch" ? [330, 1330] : [369, 1253];
-  if (name === "arch") { line(3, 6, down(...y)); line(22, 2.5, down(...y), .45); }
-  else if (name === "double") {
-    line(3, 5, down(...y));
-    /* two arcs outside the ring that fade away at their ends */
-    for (const [deg, half, soft] of [[60, 78, 45], [-140, 50, 35]]) {
-      const t = -deg * Math.PI / 180, R = CIRCLE.r + 30, c = Math.cos(t), s = Math.sin(t);
-      const at = d => Math.cos(d * Math.PI / 180), end = at(half);
-      const fill = g.createLinearGradient(CIRCLE.x + c * R * end, CIRCLE.y + s * R * end, CIRCLE.x + c * R, CIRCLE.y + s * R);
-      for (let i = 0; i <= 6; i++) fill.addColorStop((at(half - soft * i / 6) - end) / (1 - end), `rgba(166,170,250,${(.95 * i / 6).toFixed(3)})`);
-      fill.addColorStop(1, "rgba(166,170,250,.95)");
-      g.beginPath(); g.arc(CIRCLE.x, CIRCLE.y, R, t - half * Math.PI / 180, t + half * Math.PI / 180);
-      g.lineWidth = 4; g.strokeStyle = fill; g.stroke();
-    }
-  } else line(4, 7, down(...y));
+  const fill = g.createLinearGradient(0, 369, 0, 1253);
+  fill.addColorStop(0, "#a9c6ff"); fill.addColorStop(1, "#a184f2");
+  circle(g, 4); g.lineWidth = 7; g.strokeStyle = fill; g.stroke();
 }
 /* everything between the card and its ribbon */
 function drawPhoto(g) {
-  const name = frameName(), cut = cutReady();
-  if (name === "circle" && !photo.img) return;   /* the approved design already shows an empty circle */
+  const cut = cutReady();
   g.save();
   g.beginPath(); g.rect(PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h); g.clip();
-  if (name !== "circle") g.drawImage(plain, PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
+  g.drawImage(plain, PLAIN.x, PLAIN.y, PLAIN.w, PLAIN.h);
   g.save();
-  outline(g, name); g.clip();
-  if (name === "circle") g.drawImage(behind, BEHIND.x, BEHIND.y);
-  else drawLight(g, name);
-  if (!photo.img) drawSilhouette(g, name);
-  else if (name === "none") {
-    drawFaded(g, l => {
-      const c = l.createLinearGradient(CIRCLE.x - 515, 0, CIRCLE.x + 515, 0);
-      for (let i = 0; i <= 6; i++) { const v = `rgba(0,0,0,${ease(i / 6).toFixed(3)})`, d = i / 6 * 150 / 1030; c.addColorStop(d, v); c.addColorStop(1 - d, v); }
-      return c;
-    }, l => { l.globalCompositeOperation = "source-atop"; drawFoot(l, name); });
-  } else { drawPerson(g); if (cut) drawFoot(g, name); }
+  circle(g); g.clip();
+  drawLight(g);
+  if (!photo.img) drawBody(g);
+  else { drawPerson(g); if (cut) drawFoot(g); }
   g.restore();
-  if (name !== "circle" && name !== "none") drawRing(g, name);
+  drawRing(g);
+  if (!photo.img) drawHead(g);
   /* head and shoulders in front of the ring; a head cut off by the photo's edge has to stay inside */
-  if (name === "pop" && photo.box?.top > 2) drawFaded(g, l => {
-    const c = l.createLinearGradient(0, CIRCLE.y - 110, 0, CIRCLE.y - 60);
+  else if (cut && photo.box?.top > 2) drawFaded(g, l => {
+    const c = l.createLinearGradient(0, RING.y - 110, 0, RING.y - 60);
     c.addColorStop(0, "#000"); c.addColorStop(1, "rgba(0,0,0,0)"); return c;
   });
   g.restore();
@@ -530,36 +461,26 @@ let queued = false, saving = false;
 function update() {
   /* no download while the background is still being removed, or the card would keep it */
   $("go").disabled = saving || !!photo.img && $("cut").checked && !photo.cut;
-  syncFrame();
   if (queued || !bg) return;
   queued = true;
   requestAnimationFrame(() => {
     queued = false;
     render(card);
     if (!photo.img) return;
-    const f = frame(), k = $("crop").width / (2 * f.half), x = CIRCLE.x - f.half;
+    const f = FRAME, k = $("crop").width / (2 * f.half), x = RING.x - f.half;
     crop.setTransform(1, 0, 0, 1, 0, 0);
     crop.clearRect(0, 0, $("crop").width, $("crop").height);
     crop.save();
     crop.setTransform(k, 0, 0, k, -x * k, -f.top * k);
-    if (frameName() === "circle" || frameName() === "arch") { outline(crop, frameName()); crop.clip(); }
     drawPhoto(crop);
     crop.restore();
   });
 }
-/* the handle over the card and the small crop follow the frame in use */
-function syncFrame() {
-  const f = frame(), spot = $("spot").style, tall = Math.round(336 * f.h / (2 * f.half));
-  spot.left = `${(CIRCLE.x - f.half) / W * 100}%`; spot.top = `${f.top / H * 100}%`;
-  spot.width = `${2 * f.half / W * 100}%`; spot.height = `${f.h / H * 100}%`;
-  spot.borderRadius = f.h === ROUND.h ? "50%" : "45% 45% 0 0";
-  $("crop").style.borderRadius = f.h === ROUND.h ? "50%" : "0";
-  if ($("crop").height !== tall) $("crop").height = tall;
-  const waiting = FRAMES[wanted()].cutOnly && !cutReady();
-  $("frameHint").hidden = !waiting;
-  $("frameHint").textContent = !waiting ? "" : !photo.img ? "Add your photo and remove its background to see this frame."
-    : $("cut").checked ? "Removing the background to show this frame…" : "Turn on “Remove background” below to see this frame.";
-}
+/* the handle sits on the ring */
+Object.assign($("spot").style, {
+  left: `${(RING.x - FRAME.half) / W * 100}%`, top: `${FRAME.top / H * 100}%`,
+  width: `${2 * FRAME.half / W * 100}%`, height: `${FRAME.h / H * 100}%`,
+});
 /* web fonts load per script, so make sure the typed letters are ready (Arabic comes from its own file) */
 async function loadFonts() {
   const v = values();
@@ -586,16 +507,15 @@ async function usePhoto(file) {
     const g = c.getContext("2d");
     g.imageSmoothingQuality = "high"; g.drawImage(src, 0, 0, c.width, c.height);
     Object.assign(photo, { img: c, cut: null, box: null, clear: false, step: "", moved: false });
-    $("cut").checked = false; showStep();
     /* a photo that already comes without a background is finished straight away */
     const small = shrink(c), px = small.getContext("2d").getImageData(0, 0, small.width, small.height).data;
     let empty = 0;
     for (let i = 3; i < px.length; i += 4) if (px[i] < 8) empty++;
     if (empty > px.length / 4 * .05) { photo.clear = true; useCut(px, small); }
-    placePhoto();
-    syncPhoto();
-    /* a computer has the power to start before being asked, so the result is there on the click */
-    if (!photo.clear) { if (!slow() && matchMedia("(pointer: fine)").matches) cutOut(); else getAhead(); }
+    /* the frame needs the person without the background, so that starts by itself */
+    $("cut").checked = !photo.clear;
+    placePhoto(); showStep(); syncPhoto();
+    if (!photo.clear) cutOut();
   } catch {
     fail("This photo can’t be opened here. Try a JPG or PNG.");
   } finally {
@@ -738,7 +658,7 @@ async function cutOut() {
     say("");
   } catch (e) {
     console.error(e);
-    say(e.message === "nobody" ? "No person found in this photo." : "Didn’t work, try again.");
+    say(e.message === "nobody" ? "No person found. Try another photo." : "Didn’t work. Tick to try again.");
     if (photo.img === img) { $("cut").checked = false; placePhoto(); }
   } finally {
     if (photo.busy === img) photo.busy = null;
@@ -768,7 +688,7 @@ for (const el of [$("spot"), $("crop")]) {
     const p = points.get(e.pointerId);
     if (!p || !photo.img) return;
     const before = points.size === 2 ? spread() : 0;
-    const k = 2 * frame().half / el.clientWidth / points.size;
+    const k = 2 * FRAME.half / el.clientWidth / points.size;
     photo.moved = true;
     photo.x += (e.clientX - p.x) * k; photo.y += (e.clientY - p.y) * k;
     p.x = e.clientX; p.y = e.clientY;
@@ -784,7 +704,6 @@ addEventListener("dragleave", () => $("add").classList.remove("drag"));
 addEventListener("drop", e => { e.preventDefault(); $("add").classList.remove("drag"); usePhoto(e.dataTransfer.files[0]); });
 
 /* ---------- form ---------- */
-$("frames").addEventListener("change", placePhoto);
 $("form").addEventListener("input", async e => {
   if (["zoom", "file", "cut"].includes(e.target.id)) return;
   update();
@@ -835,10 +754,7 @@ $("holdClose").onclick = () => $("hold").close();
 $("hold").addEventListener("close", () => URL.revokeObjectURL($("holdImg").src));
 
 /* ---------- start ---------- */
-/* ?frame=arch opens the page on that frame */
-const asked = new URLSearchParams(location.search).get("frame");
-if (Object.hasOwn(FRAMES, asked)) document.querySelector(`input[name=frame][value=${asked}]`).checked = true;
-[bg, behind, plain] = await Promise.all(["assets/card-bg.jpg", "assets/photo-bg.jpg", "assets/card-plain.jpg"].map(loadImage));
+[bg, plain] = await Promise.all(["assets/card-bg.jpg", "assets/card-plain.jpg"].map(loadImage));
 update();
 await loadFonts();
 update();
